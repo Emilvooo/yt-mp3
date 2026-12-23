@@ -237,6 +237,8 @@ async def cancel(task_id: str):
     return JSONResponse({"cancelled": True})
 
 
+# The second model is tried when the first one fails, for example while it is overloaded.
+METADATA_MODELS = ("claude-haiku-5-5", "gpt-6-luna")
 METADATA_PROMPT = """Given this YouTube video info, extract the artist name and clean song/track title.
 
 YouTube title: "{title}"
@@ -258,25 +260,29 @@ def _display_title(artist: str, title: str) -> str:
 
 
 async def _parse_metadata(title: str, uploader: str) -> dict:
-    api_key = os.environ.get("OPENROUTER_API_KEY")
+    api_key = os.environ.get("AI_API_KEY")
     if not api_key:
         return {"artist": "", "title": title}
 
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            res = await client.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
-                    "model": "google/gemini-3.5-flash-lite",
-                    "messages": [{"role": "user", "content": METADATA_PROMPT.format(title=title, uploader=uploader)}],
-                },
-            )
-        content = res.json()["choices"][0]["message"]["content"]
-        parsed = json.loads(content.strip().removeprefix("```json").removesuffix("```").strip())
-        return {"artist": parsed.get("artist") or "", "title": parsed.get("title") or title}
-    except Exception:
-        return {"artist": "", "title": title}
+    async with httpx.AsyncClient(timeout=5) as client:
+        for model in METADATA_MODELS:
+            try:
+                res = await client.post(
+                    "https://ai.smuzzies.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json={
+                        "model": model,
+                        "reasoning_effort": "none",
+                        "response_format": {"type": "json_object"},
+                        "messages": [{"role": "user", "content": METADATA_PROMPT.format(title=title, uploader=uploader)}],
+                    },
+                )
+                content = res.json()["choices"][0]["message"]["content"]
+                parsed = json.loads(content.strip().removeprefix("```json").removesuffix("```").strip())
+                return {"artist": parsed.get("artist") or "", "title": parsed.get("title") or title}
+            except Exception:
+                continue
+    return {"artist": "", "title": title}
 
 
 async def _download_thumbnail(urls: list[str], tmp_dir: str) -> Path | None:

@@ -1,6 +1,9 @@
 import asyncio
+import functools
+import json
 import time
 
+import httpx
 import pytest
 
 import main
@@ -118,3 +121,22 @@ def test_refused_link_is_replaced_and_leaves_the_cache(tmp_path, monkeypatch):
     assert made == ["links 1", "links 2"]
     assert loads[1] == ((),)
     assert cached["raw"] == "links 2"
+
+
+@pytest.mark.parametrize("working, expected", [
+    ({"claude-haiku-5-5", "gpt-6-luna"}, {"artist": "a-ha", "title": "Take On Me"}),
+    ({"gpt-6-luna"}, {"artist": "a-ha", "title": "Take On Me"}),
+    (set(), {"artist": "", "title": "a-ha - Take On Me [HD]"}),
+])
+def test_metadata_uses_the_next_model_when_one_fails(monkeypatch, working, expected):
+    def answer(request):
+        if json.loads(request.content)["model"] not in working:
+            return httpx.Response(529, json={"error": {"message": "overloaded"}})
+        content = json.dumps({"artist": "a-ha", "title": "Take On Me"})
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    client = functools.partial(httpx.AsyncClient, transport=httpx.MockTransport(answer))
+    monkeypatch.setattr(main.httpx, "AsyncClient", client)
+    monkeypatch.setenv("AI_API_KEY", "test")
+
+    assert asyncio.run(main._parse_metadata("a-ha - Take On Me [HD]", "a-ha")) == expected

@@ -4,7 +4,7 @@
 
 YouTube audio downloader and converter. Single-file Python/FastAPI backend (`main.py`) with a
 vanilla HTML/CSS/JS frontend (`templates/index.html`). Uses yt-dlp + ffmpeg for downloading and
-converting audio. Optional LLM-powered metadata parsing via OpenRouter API.
+converting audio. Optional LLM-powered metadata parsing via the ai.smuzzies.com gateway.
 
 **Stack:** Python 3.12, FastAPI, uvicorn, yt-dlp, ffmpeg, httpx, Jinja2
 
@@ -34,7 +34,7 @@ docker run -p 8000:8000 yt-mp3
 
 | Variable             | Required | Purpose                                            |
 |----------------------|----------|----------------------------------------------------|
-| `OPENROUTER_API_KEY` | No       | Enables LLM metadata parsing (artist/title cleanup)|
+| `AI_API_KEY`         | No       | Enables LLM metadata parsing (artist/title cleanup)|
 
 ## Tests
 
