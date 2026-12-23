@@ -49,12 +49,12 @@
             --bg: #050507;
             --surface: rgba(255, 255, 255, 0.03);
             --surface-solid: #0e0e12;
-            --border: rgba(255, 255, 255, 0.06);
-            --border-hover: rgba(255, 255, 255, 0.12);
+            --border: rgba(255, 255, 255, 0.14);
             --text: #eaeaea;
-            --text-dim: #555;
+            --text-dim: #9a9aa3;
             --accent: #ff3434;
             --accent-soft: #ff5252;
+            --accent-fill: #d62828;
             --accent-glow: rgba(255, 52, 52, 0.2);
             --accent-glow-strong: rgba(255, 52, 52, 0.4);
             --radius: 14px;
@@ -180,9 +180,10 @@
 
         .hv1-sub {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.6rem;
+            font-size: 0.7rem;
+            font-weight: 400;
             color: var(--text-dim);
-            letter-spacing: 0.14em;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
         }
 
@@ -207,6 +208,9 @@
 
         .input-wrap input::placeholder { color: var(--text-dim); }
 
+        .input-wrap input[aria-invalid="true"],
+        .trim-input[aria-invalid="true"] { border-color: var(--accent); }
+
         .input-wrap input:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-glow), 0 0 24px -4px var(--accent-glow);
@@ -229,7 +233,7 @@
         .preview-loading {
             display: none;
             padding: 1rem;
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             color: var(--text-dim);
             background: var(--surface-solid);
             border: 1px solid var(--border);
@@ -292,17 +296,20 @@
 
         .preview-title {
             font-family: 'Syne', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 700;
+            line-height: 1.3;
             color: var(--text);
-            white-space: nowrap;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
             overflow: hidden;
-            text-overflow: ellipsis;
+            overflow-wrap: anywhere;
             letter-spacing: -0.01em;
         }
 
         .preview-meta {
-            font-size: 0.62rem;
+            font-size: 0.75rem;
             color: var(--text-dim);
             white-space: nowrap;
             overflow: hidden;
@@ -324,6 +331,7 @@
 
         .options-controls {
             display: flex;
+            flex-wrap: wrap;
             gap: 0.6rem;
             align-items: end;
         }
@@ -332,25 +340,19 @@
             flex: 1;
         }
 
-        .video-quality-group {
-            display: none;
-        }
-
-        .video-quality-group.active {
-            display: flex;
-        }
-
         .opt-group {
             display: flex;
             flex-direction: column;
             gap: 0.3rem;
         }
 
+        .video-quality-group:not(.active) { display: none; }
+
         .opt-label {
-            font-size: 0.55rem;
+            font-size: 0.7rem;
             color: var(--text-dim);
             text-transform: uppercase;
-            letter-spacing: 0.12em;
+            letter-spacing: 0.08em;
             font-weight: 500;
         }
 
@@ -365,9 +367,10 @@
         }
 
         .seg-btn {
+            min-height: 44px;
             padding: 0.5rem 0.65rem;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.68rem;
+            font-size: 0.78rem;
             font-weight: 500;
             color: var(--text-dim);
             cursor: pointer;
@@ -393,7 +396,13 @@
 
         .seg-btn.active {
             color: #fff;
-            background: var(--accent);
+            background: var(--accent-fill);
+        }
+
+        .seg-btn:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: -4px;
+            border-radius: var(--radius-sm);
         }
 
         .seg-btn.active::after { display: none; }
@@ -416,9 +425,10 @@
         }
 
         .trim-input {
+            min-height: 44px;
             padding: 0.5rem 0.65rem;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             font-weight: 500;
             color: var(--text);
             background: var(--surface-solid);
@@ -426,16 +436,20 @@
             border-radius: var(--radius-sm);
             outline: none;
             width: 100%;
-            transition: border-color 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .trim-input:focus { border-color: var(--accent); }
+        .trim-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
         .trim-input::placeholder { color: var(--text-dim); }
 
         .trim-sep {
             color: var(--text-dim);
             font-size: 0.7rem;
-            padding-bottom: 0.45rem;
+            padding-bottom: 0.9rem;
             align-self: end;
         }
 
@@ -443,7 +457,7 @@
         .dl-btn {
             width: 100%;
             padding: 0.95rem;
-            background: var(--accent);
+            background: var(--accent-fill);
             color: #fff;
             border: none;
             border-radius: var(--radius);
@@ -452,6 +466,7 @@
             font-weight: 700;
             cursor: pointer;
             letter-spacing: 0.01em;
+            font-variant-numeric: lining-nums;
             position: relative;
             overflow: hidden;
             transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s;
@@ -476,6 +491,11 @@
 
         .dl-btn:active:not(:disabled) {
             transform: translateY(0) scale(0.98);
+        }
+
+        .dl-btn:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
         }
 
         .dl-btn:disabled {
@@ -542,7 +562,7 @@
         }
 
         .progress-stage {
-            font-size: 0.65rem;
+            font-size: 0.78rem;
             color: var(--text-dim);
         }
 
@@ -556,9 +576,11 @@
         /* Status */
         .status {
             margin-top: 0.75rem;
-            font-size: 0.72rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
             min-height: 1.2rem;
             text-align: center;
+            overflow-wrap: anywhere;
         }
 
         .status.error { color: var(--accent); }
@@ -605,110 +627,129 @@
             .preview-thumb {
                 width: 110px;
             }
+
+            .input-wrap input,
+            .trim-input { font-size: 16px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-delay: 0s !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 <body>
     <div class="orb"></div>
 
-    <div class="card">
+    <main class="card">
         <header class="header anim-in">
-            <span class="hv1-mark">YT</span>
+            <span class="hv1-mark" aria-hidden="true">YT</span>
             <span class="hv1-divider"></span>
-            <div class="hv1-meta">
+            <h1 class="hv1-meta">
                 <span class="hv1-title">audio &amp; video</span>
                 <span class="hv1-sub">youtube converter</span>
-            </div>
+            </h1>
         </header>
 
-        <div class="input-wrap anim-in">
-            <input
-                type="url"
-                id="url"
-                placeholder="youtube.com/watch?v=..."
-                autocomplete="off"
-                spellcheck="false"
-            >
-            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        </div>
-
-        <div class="preview-loading" id="previewLoading">Fetching video info...</div>
-
-        <div class="preview" id="preview">
-            <img class="preview-thumb" id="previewThumb" src="" alt="">
-            <div class="preview-info">
-                <div class="preview-title" id="previewTitle"></div>
-                <div class="preview-meta" id="previewMeta"></div>
+        <form id="form" novalidate>
+            <div class="input-wrap anim-in">
+                <input
+                    type="url"
+                    id="url"
+                    aria-label="YouTube link"
+                    aria-describedby="status"
+                    placeholder="youtube.com/watch?v=..."
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <svg class="input-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             </div>
-        </div>
 
-        <div class="options" id="optionsRow">
-            <div class="options-controls">
-                <div class="opt-group" id="bitrateGroup">
-                    <span class="opt-label">Quality</span>
-                    <div class="seg" id="bitratePills">
-                        <button class="seg-btn" data-val="128">128</button>
-                        <button class="seg-btn active" data-val="192">192</button>
-                        <button class="seg-btn" data-val="320">320</button>
+            <div class="preview-loading" id="previewLoading" role="status">Fetching video info...</div>
+
+            <div class="preview" id="preview">
+                <img class="preview-thumb" id="previewThumb" alt="">
+                <div class="preview-info">
+                    <div class="preview-title" id="previewTitle"></div>
+                    <div class="preview-meta" id="previewMeta"></div>
+                </div>
+            </div>
+
+            <div class="options" id="optionsRow">
+                <div class="options-controls">
+                    <div class="opt-group" id="bitrateGroup">
+                        <span class="opt-label" id="bitrateLabel">Quality (kbps)</span>
+                        <div class="seg" id="bitratePills" role="group" aria-labelledby="bitrateLabel">
+                            <button class="seg-btn" aria-pressed="false" data-val="128" type="button">128</button>
+                            <button class="seg-btn active" aria-pressed="true" data-val="192" type="button">192</button>
+                            <button class="seg-btn" aria-pressed="false" data-val="320" type="button">320</button>
+                        </div>
+                    </div>
+                    <div class="opt-group format-group">
+                        <span class="opt-label" id="formatLabel">Format</span>
+                        <div class="seg seg-fill" id="formatSelect" role="group" aria-labelledby="formatLabel">
+                            <button class="seg-btn active" aria-pressed="true" data-val="mp3" type="button">MP3</button>
+                            <button class="seg-btn" aria-pressed="false" data-val="aac" type="button">AAC</button>
+                            <button class="seg-btn" aria-pressed="false" data-val="ogg" type="button">OGG</button>
+                            <button class="seg-btn" aria-pressed="false" data-val="mp4" type="button">MP4</button>
+                        </div>
                     </div>
                 </div>
-                <div class="opt-group format-group">
-                    <span class="opt-label">Format</span>
-                    <div class="seg seg-fill" id="formatSelect">
-                        <button class="seg-btn active" data-val="mp3" type="button">MP3</button>
-                        <button class="seg-btn" data-val="aac" type="button">AAC</button>
-                        <button class="seg-btn" data-val="ogg" type="button">OGG</button>
-                        <button class="seg-btn" data-val="mp4" type="button">MP4</button>
+                <div class="opt-group video-quality-group" id="videoQualityGroup">
+                    <span class="opt-label" id="videoQualityLabel">Video quality</span>
+                    <div class="seg seg-fill" id="videoQualityPills" role="group" aria-labelledby="videoQualityLabel">
+                        <button class="seg-btn active" aria-pressed="true" data-val="best" type="button">Best</button>
+                        <button class="seg-btn" aria-pressed="false" data-val="1080" type="button">1080p</button>
+                        <button class="seg-btn" aria-pressed="false" data-val="720" type="button">720p</button>
+                        <button class="seg-btn" aria-pressed="false" data-val="480" type="button">480p</button>
+                    </div>
+                </div>
+                <div class="trim">
+                    <div class="trim-field">
+                        <label class="opt-label" for="trimStart">Trim start</label>
+                        <input class="trim-input" id="trimStart" placeholder="0:00" type="text" autocomplete="off" aria-describedby="status">
+                    </div>
+                    <span class="trim-sep" aria-hidden="true">&mdash;</span>
+                    <div class="trim-field">
+                        <label class="opt-label" for="trimEnd">Trim end</label>
+                        <input class="trim-input" id="trimEnd" placeholder="" type="text" autocomplete="off" aria-describedby="status">
                     </div>
                 </div>
             </div>
-            <div class="opt-group video-quality-group" id="videoQualityGroup">
-                <span class="opt-label">Video quality</span>
-                <div class="seg" id="videoQualityPills">
-                    <button class="seg-btn active" data-val="best" type="button">Best</button>
-                    <button class="seg-btn" data-val="1080" type="button">1080p</button>
-                    <button class="seg-btn" data-val="720" type="button">720p</button>
-                    <button class="seg-btn" data-val="480" type="button">480p</button>
-                </div>
-            </div>
-            <div class="trim">
-                <div class="trim-field">
-                    <span class="opt-label">Start</span>
-                    <input class="trim-input" id="trimStart" placeholder="0:00" type="text">
-                </div>
-                <span class="trim-sep">&mdash;</span>
-                <div class="trim-field">
-                    <span class="opt-label">End</span>
-                    <input class="trim-input" id="trimEnd" placeholder="" type="text">
-                </div>
-            </div>
-        </div>
 
-        <div class="anim-in">
-            <button class="dl-btn" id="btn" onclick="startDownload()">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 15.575q-.2 0-.375-.062T11.3 15.3l-3.6-3.6q-.275-.275-.275-.7t.3-.7q.275-.275.7-.275t.7.275L11 12.175V5q0-.425.288-.712T12 4t.713.288T13 5v7.175l1.875-1.875q.275-.275.7-.275t.7.275q.3.3.3.713t-.3.712l-3.6 3.55q-.15.15-.325.213t-.35.062M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20z"/></svg>
-                Download MP3
-            </button>
-        </div>
+            <div class="anim-in">
+                <button class="dl-btn" id="btn" type="submit">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 15.575q-.2 0-.375-.062T11.3 15.3l-3.6-3.6q-.275-.275-.275-.7t.3-.7q.275-.275.7-.275t.7.275L11 12.175V5q0-.425.288-.712T12 4t.713.288T13 5v7.175l1.875-1.875q.275-.275.7-.275t.7.275q.3.3.3.713t-.3.712l-3.6 3.55q-.15.15-.325.213t-.35.062M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20z"/></svg>
+                    <span id="btnLabel">Download MP3</span>
+                </button>
+            </div>
+        </form>
 
         <div class="progress-wrap" id="progressWrap">
-            <div class="progress-track">
+            <div class="progress-track" id="progressTrack" role="progressbar" aria-labelledby="progressStage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
             <div class="progress-info">
-                <span class="progress-stage" id="progressStage">Starting...</span>
+                <span class="progress-stage" id="progressStage" aria-live="polite">Starting...</span>
                 <span class="progress-pct" id="progressPercent">0%</span>
             </div>
         </div>
 
-        <div class="status" id="status"></div>
-    </div>
+        <div class="status" id="status" role="status"></div>
+    </main>
 
     <script>
+        const form = document.getElementById('form');
         const urlInput = document.getElementById('url');
         const btn = document.getElementById('btn');
+        const btnLabel = document.getElementById('btnLabel');
         const statusEl = document.getElementById('status');
         const progressWrap = document.getElementById('progressWrap');
+        const progressTrack = document.getElementById('progressTrack');
         const progressFill = document.getElementById('progressFill');
         const progressStage = document.getElementById('progressStage');
         const progressPercent = document.getElementById('progressPercent');
@@ -733,26 +774,22 @@
         let infoAbort = null;
         let selectedFormat = 'mp3';
 
-        bitratePills.addEventListener('click', e => {
-            const pill = e.target.closest('.seg-btn');
-            if (!pill) return;
-            bitratePills.querySelectorAll('.seg-btn').forEach(p => p.classList.remove('active'));
-            pill.classList.add('active');
-        });
+        function bindPills(group, onSelect) {
+            group.addEventListener('click', e => {
+                const pill = e.target.closest('.seg-btn');
+                if (!pill) return;
+                group.querySelectorAll('.seg-btn').forEach(p => {
+                    p.classList.toggle('active', p === pill);
+                    p.setAttribute('aria-pressed', String(p === pill));
+                });
+                if (onSelect) onSelect(pill.dataset.val);
+            });
+        }
 
-        videoQualityPills.addEventListener('click', e => {
-            const pill = e.target.closest('.seg-btn');
-            if (!pill) return;
-            videoQualityPills.querySelectorAll('.seg-btn').forEach(p => p.classList.remove('active'));
-            pill.classList.add('active');
-        });
-
-        formatSelect.addEventListener('click', e => {
-            const formatBtn = e.target.closest('.seg-btn');
-            if (!formatBtn) return;
-            selectedFormat = formatBtn.dataset.val;
-            formatSelect.querySelectorAll('.seg-btn').forEach(btn => btn.classList.remove('active'));
-            formatBtn.classList.add('active');
+        bindPills(bitratePills);
+        bindPills(videoQualityPills);
+        bindPills(formatSelect, val => {
+            selectedFormat = val;
             updateFormatControls();
             updateBtnLabel();
         });
@@ -764,8 +801,12 @@
         }
 
         function updateBtnLabel() {
-            const fmt = selectedFormat.toUpperCase();
-            btn.childNodes[btn.childNodes.length - 1].textContent = ` Download ${fmt}`;
+            btnLabel.textContent = btn.disabled ? 'Working on it...' : `Download ${selectedFormat.toUpperCase()}`;
+        }
+
+        function setBusy(busy) {
+            btn.disabled = busy;
+            updateBtnLabel();
         }
 
         updateFormatControls();
@@ -773,6 +814,7 @@
         let debounceTimer = null;
         urlInput.addEventListener('input', () => {
             clearTimeout(debounceTimer);
+            clearError();
             const url = urlInput.value.trim();
             if (!YT_RE.test(url)) {
                 hidePreview();
@@ -782,8 +824,11 @@
             debounceTimer = setTimeout(() => fetchPreview(url), 400);
         });
 
-        urlInput.addEventListener('keydown', e => {
-            if (e.key === 'Enter') startDownload();
+        [trimStart, trimEnd].forEach(input => input.addEventListener('input', clearError));
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            if (!btn.disabled) startDownload();
         });
 
         urlInput.addEventListener('paste', () => {
@@ -813,7 +858,8 @@
 
                 videoDuration = data.duration || 0;
 
-                previewThumb.src = data.thumbnail || '';
+                previewThumb.hidden = !data.thumbnail;
+                if (data.thumbnail) previewThumb.src = data.thumbnail;
                 previewTitle.textContent = data.title || '';
                 previewMeta.textContent = `${data.uploader || 'Unknown'}  ·  ${fmtDuration(videoDuration)}`;
 
@@ -826,14 +872,17 @@
                 trimEnd.placeholder = fmtDuration(videoDuration);
             } catch (e) {
                 if (e.name === 'AbortError') return;
-                previewLoading.classList.remove('active');
                 hidePreview();
+                setStatus('Could not load this video. Check that it is public and try again.', 'error');
             }
         }
 
         function hidePreview() {
+            if (infoAbort) infoAbort.abort();
             currentInfoUrl = '';
             videoDuration = 0;
+            trimStart.value = '';
+            trimEnd.value = '';
             previewEl.classList.remove('active');
             previewLoading.classList.remove('active');
             optionsRow.classList.remove('active');
@@ -851,7 +900,7 @@
         function parseTime(str) {
             if (!str || !str.trim()) return null;
             const parts = str.trim().split(':').map(Number);
-            if (parts.some(isNaN)) return null;
+            if (parts.some(n => isNaN(n) || n < 0)) return null;
             if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
             if (parts.length === 2) return parts[0] * 60 + parts[1];
             if (parts.length === 1) return parts[0];
@@ -860,8 +909,8 @@
 
         async function startDownload() {
             const url = urlInput.value.trim();
-            if (!url) {
-                setStatus('Enter a YouTube URL', 'error');
+            if (!YT_RE.test(url)) {
+                showFieldError(urlInput, 'Paste a YouTube link, like youtube.com/watch?v=...');
                 return;
             }
 
@@ -873,8 +922,25 @@
             const start = parseTime(trimStart.value);
             const end = parseTime(trimEnd.value);
 
-            btn.disabled = true;
-            setStatus('');
+            if (trimStart.value.trim() && start === null) {
+                showFieldError(trimStart, 'Enter the start time as 1:30 or 1:02:30');
+                return;
+            }
+            if (trimEnd.value.trim() && end === null) {
+                showFieldError(trimEnd, 'Enter the end time as 1:30 or 1:02:30');
+                return;
+            }
+            if (start !== null && videoDuration && start >= videoDuration) {
+                showFieldError(trimStart, `Start must be before the end of the video (${fmtDuration(videoDuration)})`);
+                return;
+            }
+            if (end !== null && end <= (start || 0)) {
+                showFieldError(trimEnd, 'End must be later than start');
+                return;
+            }
+
+            clearError();
+            setBusy(true);
             showProgress(0, 'Starting...');
 
             try {
@@ -900,7 +966,7 @@
             } catch (err) {
                 hideProgress();
                 setStatus(err.message, 'error');
-                btn.disabled = false;
+                setBusy(false);
             }
         }
 
@@ -956,7 +1022,7 @@
                     currentInfoUrl = '';
                     videoDuration = 0;
 
-                    btn.disabled = false;
+                    setBusy(false);
                     setStatus('Download started', 'success');
                     statusEl.classList.add('fade-in');
                     setTimeout(() => statusEl.classList.remove('fade-in'), 500);
@@ -965,24 +1031,43 @@
 
             es.addEventListener('error', e => {
                 es.close();
-                let msg = 'Download failed';
-                try { msg = JSON.parse(e.data).error || msg; } catch {}
+                let msg = 'Connection lost. Please try again.';
+                try { msg = shortError(JSON.parse(e.data).error); } catch {}
                 hideProgress();
                 setStatus(msg, 'error');
-                btn.disabled = false;
+                setBusy(false);
             });
         }
 
         function showProgress(percent, stage) {
+            const value = Math.round(Math.max(0, percent));
             progressWrap.classList.add('active');
             progressFill.style.width = Math.max(0, percent) + '%';
-            progressPercent.textContent = Math.round(Math.max(0, percent)) + '%';
-            progressStage.textContent = stage;
+            progressPercent.textContent = value + '%';
+            progressTrack.setAttribute('aria-valuenow', value);
+            if (progressStage.textContent !== stage) progressStage.textContent = stage;
         }
 
         function hideProgress() {
             progressWrap.classList.remove('active');
             progressFill.style.width = '0%';
+        }
+
+        function shortError(msg) {
+            const match = msg.match(/ERROR:\s*(?:\[[^\]]+\]\s*)?(?:[\w-]{11}:\s*)?(.+)/);
+            return match ? `Download failed: ${match[1]}` : msg.split('\n')[0];
+        }
+
+        function showFieldError(input, msg) {
+            clearError();
+            input.setAttribute('aria-invalid', 'true');
+            setStatus(msg, 'error');
+            input.focus();
+        }
+
+        function clearError() {
+            [urlInput, trimStart, trimEnd].forEach(input => input.removeAttribute('aria-invalid'));
+            setStatus('');
         }
 
         function setStatus(msg, cls = '') {
