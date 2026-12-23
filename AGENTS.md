@@ -38,15 +38,14 @@ docker run -p 8000:8000 yt-mp3
 
 ## Tests
 
-No test suite exists. No test framework is configured. If adding tests:
+`tests/test_main.py` covers link parsing, error messages, the lookup cache and file cleanup without network access.
 
 ```bash
-# Recommended: use pytest with httpx for async FastAPI testing
-pip install pytest pytest-asyncio httpx
-pytest                     # run all tests
-pytest tests/test_foo.py   # run a single test file
-pytest -k "test_name"      # run a single test by name
+pip install pytest
+python -m pytest
 ```
+
+Check the download pipeline with a short video in every format. Homebrew's ffmpeg has no `libvorbis`, so test OGG in the Docker image.
 
 ## Linting & Formatting
 
@@ -114,7 +113,9 @@ functions or classes.
 - `asyncio.create_subprocess_exec()` for external process calls (yt-dlp, ffmpeg)
 - Background tasks via `asyncio.create_task()`
 - SSE (Server-Sent Events) for progress streaming to frontend
-- Fallback strategy: stream pipeline fails -> download to file -> convert from file
+- `lookups` caches video info and metadata for 30 minutes per video, so `/info`, `/metadata` and `/download` share one yt-dlp extraction (`--load-info-json`)
+- Untrimmed audio streams from yt-dlp into ffmpeg through an OS pipe. If that fails -> download to file -> convert from file
+- Finished files stay available for 10 minutes; running tasks never expire
 
 **Function style:**
 - Use `def` / `async def` declarations (no lambdas for named functions)
@@ -135,7 +136,7 @@ functions or classes.
 
 - CSS custom properties in `:root`
 - Flat class naming (`.dl-btn`, `.preview-thumb`, `.progress-fill`)
-- Dark theme with accent color `#ff3434`
+- Flat dark theme; red is reserved for the mark, the chosen format, the trim selection and the download button
 
 ## Project Structure
 
@@ -144,6 +145,8 @@ yt-mp3/
   main.py              # All backend logic (FastAPI app, routes, download pipeline)
   templates/
     index.html         # Single-page frontend (HTML + inline CSS + inline JS)
+  static/fonts/        # Self-hosted Syne and JetBrains Mono (cached for a year; rename a file when it changes)
+  tests/               # pytest
   requirements.txt     # Python dependencies
   Dockerfile           # Container definition (python:3.12-slim + ffmpeg)
   .gitignore
@@ -155,10 +158,12 @@ yt-mp3/
 | Method | Path               | Purpose                              |
 |--------|--------------------|--------------------------------------|
 | GET    | `/`                | Serve the frontend                   |
-| GET    | `/info?url=`       | Fetch video metadata (title, etc.)   |
+| GET    | `/info?url=`       | Fetch video info (title, duration, highest MP4 quality) |
+| GET    | `/metadata?url=`   | Clean artist and title for the tags  |
 | POST   | `/download`        | Start a download task (returns task_id) |
 | GET    | `/progress/{id}`   | SSE stream of download/convert progress |
-| GET    | `/file/{id}`       | Download the converted audio file    |
+| POST   | `/cancel/{id}`     | Stop a download and remove its files |
+| GET    | `/file/{id}`       | Download the converted file          |
 | GET    | `/robots.txt`      | Robots exclusion                     |
 
 ## Conventions
