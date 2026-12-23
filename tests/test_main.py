@@ -90,3 +90,31 @@ def test_info_falls_back_to_the_default_clients(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "YTDLP", (str(script),))
 
     assert asyncio.run(main._load_info("jNQXAC9IVRw"))["title"] == "ok"
+
+
+def test_refused_link_is_replaced_and_leaves_the_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "lookups", {})
+    loads, made = [], []
+
+    async def load_info(video_id, clients=(main.FAST_CLIENT, ())):
+        loads.append(clients)
+        return {"title": "Song", "raw": f"links {len(loads)}"}
+
+    async def make_file(task, video, *_):
+        made.append(video["raw"])
+        if len(made) == 1:
+            raise RuntimeError("unable to download video data: HTTP Error 403: Forbidden")
+
+    monkeypatch.setattr(main, "_load_info", load_info)
+    monkeypatch.setattr(main, "_make_file", make_file)
+    task = {"tmp_dir": str(tmp_path), "status": "running", "progress": 0}
+
+    async def scenario():
+        await main._run_download(task, "jNQXAC9IVRw", main.DownloadRequest(format="mp4"))
+        return await main._lookup("info", "jNQXAC9IVRw", load_info)
+
+    cached = asyncio.run(scenario())
+    assert task["status"] == "complete"
+    assert made == ["links 1", "links 2"]
+    assert loads[1] == ((),)
+    assert cached["raw"] == "links 2"

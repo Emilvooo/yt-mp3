@@ -43,6 +43,7 @@ FORMAT_MIME = {
 YTDLP = ("yt-dlp", "--no-playlist", *(("--force-ipv6",) if os.getenv("YTDLP_FORCE_IPV6") == "1" else ()))
 # This client needs no JavaScript challenge, which saves about 3 seconds. The yt-dlp defaults are the second attempt.
 FAST_CLIENT = ("--extractor-args", "youtube:player_client=visionos")
+REFUSED = "HTTP Error 403"
 FFMPEG = ("ffmpeg", "-y", "-nostats", "-loglevel", "error")
 
 tasks: dict[str, dict] = {}
@@ -125,8 +126,8 @@ async def _lookup(kind: str, video_id: str, load: Callable[[str], Awaitable[dict
         raise
 
 
-async def _load_info(video_id: str) -> dict:
-    for client in (FAST_CLIENT, ()):
+async def _load_info(video_id: str, clients: tuple[tuple[str, ...], ...] = (FAST_CLIENT, ())) -> dict:
+    for client in clients:
         proc = await asyncio.create_subprocess_exec(
             *YTDLP, *client, "-j", f"https://www.youtube.com/watch?v={video_id}",
             stdout=asyncio.subprocess.PIPE,
@@ -423,8 +424,10 @@ async def _make_audio(task: dict, source: list[str], video: dict, body: Download
         try:
             await _stream_audio([*download_cmd, "-o", "-", *source], convert_cmd, task, length)
             return
-        except RuntimeError:
+        except RuntimeError as e:
             out_path.unlink(missing_ok=True)
+            if REFUSED in str(e):
+                raise
 
     _set_stage(task, "Downloading audio")
     await _run([*download_cmd, "-o", os.path.join(tmp_dir, "source.%(ext)s"), *source], task)
@@ -456,12 +459,20 @@ async def _make_video(task: dict, source: list[str], video: dict, body: Download
     source_path.unlink()
 
 
+async def _make_file(task: dict, video: dict, body: DownloadRequest, title: str, artist: str) -> None:
+    info_path = Path(task["tmp_dir"]) / "info.json"
+    info_path.write_bytes(video["raw"])
+    source = ["--load-info-json", str(info_path)]
+
+    if body.format == "mp4":
+        await _make_video(task, source, video, body)
+    else:
+        await _make_audio(task, source, video, body, title, artist)
+
+
 async def _run_download(task: dict, video_id: str, body: DownloadRequest) -> None:
     try:
         video = await _lookup("info", video_id, _load_info)
-        info_path = Path(task["tmp_dir"]) / "info.json"
-        info_path.write_bytes(video["raw"])
-        source = ["--load-info-json", str(info_path)]
         task["output_path"] = Path(task["tmp_dir"]) / f"output.{body.format}"
 
         title = body.title.strip()
@@ -473,10 +484,16 @@ async def _run_download(task: dict, video_id: str, body: DownloadRequest) -> Non
             title = parsed["title"]
             artist = artist or parsed["artist"]
 
-        if body.format == "mp4":
-            await _make_video(task, source, video, body)
-        else:
-            await _make_audio(task, source, video, body, title, artist)
+        try:
+            await _make_file(task, video, body, title, artist)
+        except RuntimeError as e:
+            if REFUSED not in str(e):
+                raise
+            # YouTube sometimes hands out links that it then refuses. Those must not stay in the cache.
+            lookups.pop(("info", video_id), None)
+            _set_stage(task, "Getting video info")
+            video = await _lookup("info", video_id, lambda v: _load_info(v, clients=((),)))
+            await _make_file(task, video, body, title, artist)
 
         display_title = _display_title(artist, title) or "audio"
         task["filename"] = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", f"{display_title}.{body.format}")

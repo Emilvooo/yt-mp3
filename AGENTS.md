@@ -115,6 +115,7 @@ functions or classes.
 - SSE (Server-Sent Events) for progress streaming to frontend
 - `lookups` caches video info and metadata for 30 minutes per video, so `/info`, `/metadata` and `/download` share one yt-dlp extraction (`--load-info-json`)
 - `_load_info` tries the `visionos` client first (about 2 s) and then the yt-dlp defaults (about 5 s). Check both after a yt-dlp upgrade
+- YouTube sometimes refuses a link it just gave (HTTP 403). `_run_download` then drops the cached info and tries once more with the yt-dlp defaults
 - Untrimmed audio streams from yt-dlp into ffmpeg through an OS pipe. If that fails -> download to file -> convert from file
 - Finished files stay available for 10 minutes; running tasks never expire
 
