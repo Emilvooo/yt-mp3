@@ -81,3 +81,12 @@ def test_lookups_are_shared_and_failures_are_retried(monkeypatch):
 
     assert asyncio.run(scenario()) == [{"title": "a"}] * 3
     assert len(calls) == 2
+
+
+def test_info_falls_back_to_the_default_clients(tmp_path, monkeypatch):
+    script = tmp_path / "yt-dlp"
+    script.write_text('#!/bin/sh\ncase "$*" in *visionos*) echo "ERROR: blocked" >&2; exit 1;; esac\necho \'{"title": "ok"}\'\n')
+    script.chmod(0o755)
+    monkeypatch.setattr(main, "YTDLP", (str(script),))
+
+    assert asyncio.run(main._load_info("jNQXAC9IVRw"))["title"] == "ok"

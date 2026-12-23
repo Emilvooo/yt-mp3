@@ -41,6 +41,8 @@ FORMAT_MIME = {
     "mp4": "video/mp4",
 }
 YTDLP = ("yt-dlp", "--no-playlist", *(("--force-ipv6",) if os.getenv("YTDLP_FORCE_IPV6") == "1" else ()))
+# This client needs no JavaScript challenge, which saves about 3 seconds. The yt-dlp defaults are the second attempt.
+FAST_CLIENT = ("--extractor-args", "youtube:player_client=visionos")
 FFMPEG = ("ffmpeg", "-y", "-nostats", "-loglevel", "error")
 
 tasks: dict[str, dict] = {}
@@ -124,13 +126,16 @@ async def _lookup(kind: str, video_id: str, load: Callable[[str], Awaitable[dict
 
 
 async def _load_info(video_id: str) -> dict:
-    proc = await asyncio.create_subprocess_exec(
-        *YTDLP, "-j", f"https://www.youtube.com/watch?v={video_id}",
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    stdout, stderr = await proc.communicate()
-    if proc.returncode != 0:
+    for client in (FAST_CLIENT, ()):
+        proc = await asyncio.create_subprocess_exec(
+            *YTDLP, *client, "-j", f"https://www.youtube.com/watch?v={video_id}",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        stdout, stderr = await proc.communicate()
+        if proc.returncode == 0:
+            break
+    else:
         raise RuntimeError(_short_error(stderr.decode(errors="replace")))
 
     data = json.loads(stdout)
